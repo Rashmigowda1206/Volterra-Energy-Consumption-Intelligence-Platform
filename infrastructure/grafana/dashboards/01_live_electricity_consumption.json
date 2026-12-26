@@ -1,0 +1,70 @@
+{
+  "uid": "volterra-live-consumption",
+  "title": "VOLTERRA - Live Electricity Consumption",
+  "tags": ["volterra", "live", "energy"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Active Power Demand (kW) by Origin Mode",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 10, "w": 16, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "SELECT time_bucket('1 minute', recorded_at) AS time, origin_type AS metric, SUM(active_power_w) / 1000.0 AS value FROM device_readings WHERE $__timeFilter(recorded_at) GROUP BY 1, 2 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "kwatt" } }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Total Energy Consumed (kWh)",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 5, "w": 8, "x": 16, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT COALESCE(SUM(energy_kwh), 0) AS total_kwh FROM device_readings WHERE $__timeFilter(recorded_at)"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "kwatth" } }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Average Voltage (V) & Frequency (Hz)",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 5, "w": 8, "x": 16, "y": 5 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT ROUND(AVG(voltage_v)::numeric, 2) AS avg_voltage_v, ROUND(AVG(frequency_hz)::numeric, 2) AS avg_freq_hz FROM device_readings WHERE $__timeFilter(recorded_at)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Device Current (A) Over Time",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 10 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "SELECT time_bucket('1 minute', r.recorded_at) AS time, d.device_code AS metric, AVG(r.current_a) AS value FROM device_readings r JOIN devices d ON d.id = r.device_id WHERE $__timeFilter(r.recorded_at) GROUP BY 1, 2 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "amp" } }
+    }
+  ]
+}

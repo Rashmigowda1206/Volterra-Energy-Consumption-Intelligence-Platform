@@ -1,0 +1,55 @@
+{
+  "uid": "volterra-kafka-streaming",
+  "title": "VOLTERRA - Kafka & MQTT Streaming Performance",
+  "tags": ["volterra", "kafka", "mqtt", "streaming"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "MQTT Broker Status (1=Connected, 0=Disconnected)",
+      "datasource": { "type": "prometheus", "uid": "volterra-prometheus" },
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "volterra_mqtt_connected" }]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Kafka Cluster Status (1=Connected, 0=Disconnected)",
+      "datasource": { "type": "prometheus", "uid": "volterra-prometheus" },
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "volterra_kafka_connected" }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Messages Processed Total",
+      "datasource": { "type": "prometheus", "uid": "volterra-prometheus" },
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "volterra_kafka_messages_processed_total" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Processing Errors Total",
+      "datasource": { "type": "prometheus", "uid": "volterra-prometheus" },
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "volterra_kafka_processing_errors_total" }]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Streaming Throughput (Received vs Processed per sec)",
+      "datasource": { "type": "prometheus", "uid": "volterra-prometheus" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 5 },
+      "targets": [
+        { "refId": "A", "legendFormat": "Received/s", "expr": "rate(volterra_kafka_messages_received_total[1m])" },
+        { "refId": "B", "legendFormat": "Processed/s", "expr": "rate(volterra_kafka_messages_processed_total[1m])" },
+        { "refId": "C", "legendFormat": "Errors/s", "expr": "rate(volterra_kafka_processing_errors_total[1m])" }
+      ]
+    }
+  ]
+}

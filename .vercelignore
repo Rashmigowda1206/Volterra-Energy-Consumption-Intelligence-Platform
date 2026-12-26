@@ -1,0 +1,17 @@
+.git
+.venv
+backend/.venv
+frontend/node_modules
+frontend/dist
+backend/data/*.db*
+backend/data/uploads/*
+!backend/data/uploads/.gitkeep
+backend/models_store/*.joblib
+!backend/models_store/.gitkeep
+backend/reports_store/*
+!backend/reports_store/.gitkeep
+backend/tests
+backend/.pytest_cache
+__pycache__
+*.pyc
+.env

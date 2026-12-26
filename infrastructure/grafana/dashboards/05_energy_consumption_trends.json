@@ -1,0 +1,54 @@
+{
+  "uid": "volterra-energy-trends",
+  "title": "VOLTERRA - Energy Consumption Trends",
+  "tags": ["volterra", "analytics", "trends"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Hourly Energy Consumption (kWh) - Historical vs Simulated",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "SELECT time_bucket('1 hour', period_start) AS time, origin_type AS metric, SUM(total_kwh) AS value FROM energy_consumption WHERE $__timeFilter(period_start) GROUP BY 1, 2 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "kwatth" } }
+    },
+    {
+      "id": 2,
+      "type": "barchart",
+      "title": "Consumption by Device Category (kWh)",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 10 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT d.category, SUM(r.energy_kwh) AS total_kwh FROM device_readings r JOIN devices d ON d.id = r.device_id WHERE $__timeFilter(r.recorded_at) GROUP BY d.category ORDER BY total_kwh DESC"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "barchart",
+      "title": "Building Energy Intensity (kWh / m2)",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 10 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT b.name, CASE WHEN b.floor_area_sqm > 0 THEN SUM(r.energy_kwh) / b.floor_area_sqm ELSE 0 END AS kwh_per_sqm FROM device_readings r JOIN devices d ON d.id = r.device_id JOIN buildings b ON b.id = d.building_id WHERE $__timeFilter(r.recorded_at) GROUP BY b.name, b.floor_area_sqm ORDER BY kwh_per_sqm DESC"
+        }
+      ]
+    }
+  ]
+}

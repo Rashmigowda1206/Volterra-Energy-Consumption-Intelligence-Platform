@@ -1,0 +1,49 @@
+{
+  "uid": "volterra-device-health",
+  "title": "VOLTERRA - IoT Device Health",
+  "tags": ["volterra", "iot", "devices"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Active Connected Devices (Prometheus)",
+      "datasource": { "type": "prometheus", "uid": "volterra-prometheus" },
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
+      "targets": [
+        { "refId": "A", "expr": "volterra_active_devices" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "piechart",
+      "title": "Devices by Connection Status",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 6, "w": 16, "x": 8, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT connection_status, COUNT(*) AS device_count FROM devices GROUP BY connection_status"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "IoT Fleet Inventory & Health",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 6 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT d.device_code, d.name, d.category, b.name AS building, d.data_origin, d.connection_status, d.last_seen_at FROM devices d LEFT JOIN buildings b ON b.id = d.building_id ORDER BY d.device_code"
+        }
+      ]
+    }
+  ]
+}

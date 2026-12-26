@@ -1,0 +1,53 @@
+{
+  "uid": "volterra-anomaly-monitoring",
+  "title": "VOLTERRA - Anomaly Monitoring",
+  "tags": ["volterra", "anomalies", "alerts"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Detected Anomalies Over Time",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 8, "w": 16, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "SELECT time_bucket('15 minutes', detected_at) AS time, severity AS metric, COUNT(*) AS value FROM anomalies WHERE $__timeFilter(detected_at) GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "piechart",
+      "title": "Anomalies by Severity",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT severity, COUNT(*) AS total FROM anomalies WHERE $__timeFilter(detected_at) GROUP BY severity"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Recent Anomaly Events",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT a.id, a.detected_at, d.device_code, b.name AS building, a.observed_value, a.expected_value, a.severity, a.detection_method, a.status, a.explanation FROM anomalies a LEFT JOIN devices d ON d.id = a.device_id LEFT JOIN buildings b ON b.id = a.building_id ORDER BY a.detected_at DESC LIMIT 50"
+        }
+      ]
+    }
+  ]
+}

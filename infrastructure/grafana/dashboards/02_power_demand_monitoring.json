@@ -1,0 +1,55 @@
+{
+  "uid": "volterra-power-demand",
+  "title": "VOLTERRA - Power Demand Monitoring",
+  "tags": ["volterra", "demand", "power"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Peak vs Average Active Power (kW) - 15m Buckets",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 10, "w": 16, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "SELECT time_bucket('15 minutes', recorded_at) AS time, MAX(active_power_w) / 1000.0 AS peak_kw, AVG(active_power_w) / 1000.0 AS avg_kw FROM device_readings WHERE $__timeFilter(recorded_at) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "kwatt" } }
+    },
+    {
+      "id": 2,
+      "type": "gauge",
+      "title": "Fleet Average Power Factor",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 10, "w": 8, "x": 16, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT COALESCE(AVG(power_factor), 0) AS power_factor FROM device_readings WHERE $__timeFilter(recorded_at)"
+        }
+      ],
+      "fieldConfig": { "defaults": { "min": 0, "max": 1 } }
+    },
+    {
+      "id": 3,
+      "type": "barchart",
+      "title": "Building Peak Power Demand (kW)",
+      "datasource": { "type": "postgres", "uid": "volterra-timescaledb" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 10 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT b.name AS building, MAX(r.active_power_w) / 1000.0 AS peak_kw FROM device_readings r JOIN devices d ON d.id = r.device_id JOIN buildings b ON b.id = d.building_id WHERE $__timeFilter(r.recorded_at) GROUP BY b.name ORDER BY peak_kw DESC"
+        }
+      ]
+    }
+  ]
+}
