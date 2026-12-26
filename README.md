@@ -4,6 +4,13 @@
 
 VOLTERRA is an end-to-end, full-stack Energy Consumption Intelligence Platform combining IoT telemetry simulation, MQTT + Apache Kafka event streaming, TimescaleDB/PostgreSQL time-series storage, Machine Learning demand forecasting, Isolation Forest anomaly detection, evidence-backed efficiency recommendations, Grafana observability, and a VoltEdge dark fintech React UI.
 
+## Live Deployment & Source
+
+- **Live Web App (Vercel):** [https://volterra-energy-platform.vercel.app](https://volterra-energy-platform.vercel.app)
+- **GitHub Repository:** [Rashmigowda1206/Volterra-Energy-Consumption-Intelligence-Platform](https://github.com/Rashmigowda1206/Volterra-Energy-Consumption-Intelligence-Platform)
+
+> **Cloud Serverless vs. Full Stack:** The Vercel deployment runs the Vite React frontend and FastAPI backend together via [Vercel Services](vercel.json). When external `DATABASE_URL` / `POSTGRES_URL`, Kafka, MQTT, Redis, and Grafana services are not attached, the cloud instance uses container-local `/tmp/volterra` SQLite storage (ephemeral across cold starts) and accurately reports streaming/monitoring services as `disconnected`. Run `docker compose up -d --build` locally for persistent TimescaleDB, Mosquitto MQTT, Apache Kafka, Redis, Prometheus, and Grafana.
+
 ---
 
 ## Key Capabilities & Data Transparency
